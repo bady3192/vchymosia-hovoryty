@@ -1,0 +1,72 @@
+{
+  "languages": [
+    { "code": "uk", "name": "Українська", "flag": "🇺🇦" },
+    { "code": "pl", "name": "Polski", "flag": "🇵🇱" }
+  ],
+
+  "phrases": {
+    "hello":   { "text": { "uk": "Привіт!", "pl": "Cześć!" },        "audio": { "uk": "uk/hello.mp3",   "pl": "pl/hello.mp3" } },
+    "repeat":  { "text": { "uk": "Повтори!", "pl": "Powtórz!" },     "audio": { "uk": "uk/repeat.mp3",  "pl": "pl/repeat.mp3" } },
+    "great":   { "text": { "uk": "Молодець!", "pl": "Brawo!" },      "audio": { "uk": "uk/great.mp3",   "pl": "pl/great.mp3" } },
+    "whoIs":   { "text": { "uk": "Хто це?", "pl": "Kto to?" },       "audio": { "uk": "uk/who.mp3",     "pl": "pl/who.mp3" } }
+  },
+
+  "themes": [
+    {
+      "id": "animals",
+      "emoji": "🐮",
+      "title": { "uk": "Тварини", "pl": "Zwierzęta" },
+      "words": [
+        {
+          "id": "cow", "emoji": "🐄", "image": "cow.png", "sound": "moo.mp3",
+          "word":  { "uk": "корова", "pl": "krowa" },
+          "onomatopoeia": { "uk": "му-у", "pl": "muu" },
+          "audio": { "uk": "uk/cow.mp3", "pl": "pl/cow.mp3" }
+        },
+        {
+          "id": "dog", "emoji": "🐕", "image": "dog.png", "sound": "woof.mp3",
+          "word":  { "uk": "собака", "pl": "pies" },
+          "onomatopoeia": { "uk": "гав-гав", "pl": "hau-hau" },
+          "audio": { "uk": "uk/dog.mp3", "pl": "pl/dog.mp3" }
+        },
+        {
+          "id": "cat", "emoji": "🐈", "image": "cat.png", "sound": "meow.mp3",
+          "word":  { "uk": "кіт", "pl": "kot" },
+          "onomatopoeia": { "uk": "няв", "pl": "miau" },
+          "audio": { "uk": "uk/cat.mp3", "pl": "pl/cat.mp3" }
+        },
+        {
+          "id": "duck", "emoji": "🦆", "image": "duck.png", "sound": "quack.mp3",
+          "word":  { "uk": "качка", "pl": "kaczka" },
+          "onomatopoeia": { "uk": "кря-кря", "pl": "kwa-kwa" },
+          "audio": { "uk": "uk/duck.mp3", "pl": "pl/duck.mp3" }
+        },
+        {
+          "id": "sheep", "emoji": "🐑", "image": "sheep.png", "sound": "baa.mp3",
+          "word":  { "uk": "вівця", "pl": "owca" },
+          "onomatopoeia": { "uk": "бе-е", "pl": "bee" },
+          "audio": { "uk": "uk/sheep.mp3", "pl": "pl/sheep.mp3" }
+        },
+        {
+          "id": "pig", "emoji": "🐖", "image": "pig.png", "sound": "oink.mp3",
+          "word":  { "uk": "свинка", "pl": "świnka" },
+          "onomatopoeia": { "uk": "рох-рох", "pl": "chrum-chrum" },
+          "audio": { "uk": "uk/pig.mp3", "pl": "pl/pig.mp3" }
+        },
+        {
+          "id": "horse", "emoji": "🐴", "image": "horse.png", "sound": "neigh.mp3",
+          "word":  { "uk": "конячка", "pl": "konik" },
+          "onomatopoeia": { "uk": "іго-го", "pl": "ihaha" },
+          "audio": { "uk": "uk/horse.mp3", "pl": "pl/horse.mp3" }
+        },
+        {
+          "id": "rooster", "emoji": "🐓", "image": "rooster.png", "sound": "cockadoodle.mp3",
+          "word":  { "uk": "півник", "pl": "kogut" },
+          "onomatopoeia": { "uk": "ку-ку-рі-ку", "pl": "kukuryku" },
+          "audio": { "uk": "uk/rooster.mp3", "pl": "pl/rooster.mp3" }
+        }
+      ],
+      "stories": []
+    }
+  ]
+}

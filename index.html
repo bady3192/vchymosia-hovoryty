@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#FFF4D6">
+  <title>Вчимося говорити</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ГОЛОВНЕ МЕНЮ: три великі кнопки-картинки, без тексту для дитини -->
+  <main id="screen-menu" class="screen active">
+    <div class="menu">
+      <button class="big-btn btn-sounds" data-go="sounds" aria-label="Звуки навколо">
+        <span class="icon">🐮</span>
+      </button>
+      <button class="big-btn btn-repeat" data-go="repeat" aria-label="Повтори за мною">
+        <span class="icon">🎤</span>
+      </button>
+      <button class="big-btn btn-story" data-go="story" aria-label="Казка з паузами">
+        <span class="icon">📖</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- РЕЖИМ 1: Звуки навколо (наповнимо на кроці 2) -->
+  <section id="screen-sounds" class="screen">
+    <button class="home-btn" data-go="menu" aria-label="Додому">🏠</button>
+    <div class="placeholder">🐮</div>
+  </section>
+
+  <!-- РЕЖИМ 2: Повтори за мною (наповнимо на кроці 3) -->
+  <section id="screen-repeat" class="screen">
+    <button class="home-btn" data-go="menu" aria-label="Додому">🏠</button>
+    <div class="placeholder">🎤</div>
+  </section>
+
+  <!-- РЕЖИМ 3: Казка з паузами (наповнимо на кроці 4) -->
+  <section id="screen-story" class="screen">
+    <button class="home-btn" data-go="menu" aria-label="Додому">🏠</button>
+    <div class="placeholder">📖</div>
+  </section>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

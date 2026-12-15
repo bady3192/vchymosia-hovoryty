@@ -1,0 +1,105 @@
+/* ===== Загальні налаштування ===== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent; /* без синього підсвічування при дотику */
+  user-select: none;                        /* дитина не виділить випадково текст */
+  -webkit-user-select: none;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: #FFF4D6;                      /* теплий світлий фон */
+  font-family: system-ui, sans-serif;
+  touch-action: manipulation;               /* без зуму подвійним дотиком */
+}
+
+/* ===== Екрани: видно лише один за раз ===== */
+.screen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+}
+.screen.active {
+  display: flex;
+}
+
+/* ===== Головне меню ===== */
+.menu {
+  display: flex;
+  flex-direction: column;                   /* на телефоні кнопки одна під одною */
+  gap: 5vmin;
+  align-items: center;
+}
+
+/* Якщо екран лежить горизонтально — кнопки в один рядок */
+@media (orientation: landscape) {
+  .menu { flex-direction: row; }
+}
+
+.big-btn {
+  width: 30vmin;
+  height: 30vmin;
+  min-width: 100px;                         /* мінімум 100 px, як у вимогах */
+  min-height: 100px;
+  max-width: 220px;
+  max-height: 220px;
+  border: none;
+  border-radius: 28%;
+  cursor: pointer;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.15);
+  transition: transform 0.12s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.big-btn .icon {
+  font-size: min(17vmin, 120px);
+  line-height: 1;
+  pointer-events: none;
+}
+.big-btn:active {
+  transform: scale(0.92);
+}
+
+.btn-sounds { background: #FFB84D; }        /* помаранчева */
+.btn-repeat { background: #7FD1AE; }        /* м'ятна */
+.btn-story  { background: #8EC5FF; }        /* блакитна */
+
+/* Маленьке «підстрибування» — позитивна реакція на дотик */
+.bounce {
+  animation: bounce 0.4s ease;
+}
+@keyframes bounce {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* ===== Кнопка «Додому» на екранах режимів ===== */
+.home-btn {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 88px;
+  height: 88px;
+  border: none;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.12);
+  font-size: 48px;
+  cursor: pointer;
+}
+.home-btn:active {
+  transform: scale(0.92);
+}
+
+/* Тимчасова картинка на місці майбутніх режимів */
+.placeholder {
+  font-size: 40vmin;
+  opacity: 0.85;
+}
