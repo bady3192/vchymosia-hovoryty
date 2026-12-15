@@ -290,3 +290,81 @@ html, body {
   0%   { transform: translateY(0) scale(0.6); opacity: 1; }
   100% { transform: translateY(-90vh) scale(1.2) rotate(30deg); opacity: 0; }
 }
+
+/* ===== Режим 3: Казка з паузами ===== */
+.story {
+  width: 100%;
+  height: 100%;
+  padding: 116px 4vmin 6vmin;               /* зверху місце для кнопки «Додому» */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  gap: 4vmin;
+}
+@media (orientation: landscape) {
+  .story {
+    flex-direction: row;
+    padding: 4vmin 4vmin 4vmin 120px;
+  }
+}
+
+/* Велика сцена сторінки */
+.story-scene {
+  width: min(90vw, 560px);
+  aspect-ratio: 4 / 3;
+  max-height: 55vh;
+  border: none;
+  border-radius: 32px;
+  background: linear-gradient(#CDEBFF, #E8F7D4);
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.10);
+  font-size: min(16vmin, 110px);
+  letter-spacing: 2vmin;
+  line-height: 1.2;
+  cursor: pointer;
+}
+@media (orientation: landscape) {
+  .story-scene { width: auto; height: 80vh; max-height: 80vh; }
+}
+
+.story-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8vmin;
+}
+@media (orientation: landscape) {
+  .story-bottom { flex-direction: column; }
+}
+
+/* Картка паузи */
+.story-pause {
+  width: 34vmin;
+  height: 34vmin;
+  max-width: 180px;
+  max-height: 180px;
+  background: #FFFFFF !important;
+}
+/* Поки дитина не назвала — видно лише тінь */
+.story-pause:not(.revealed) img,
+.story-pause:not(.revealed) .card-emoji {
+  filter: brightness(0);
+  opacity: 0.75;
+}
+.story-pause.invite {
+  animation: breathe 1.4s ease-in-out infinite;
+}
+
+/* Сховати, але залишити місце, щоб нічого не «стрибало» */
+.hide {
+  visibility: hidden;
+}
+
+/* Плавна поява нової сторінки */
+.fade-in {
+  animation: fade-in 0.5s ease;
+}
+@keyframes fade-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}

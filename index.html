@@ -52,10 +52,19 @@
   <!-- Шар для зірочок-похвали (поверх усього) -->
   <div id="stars" class="stars-layer"></div>
 
-  <!-- РЕЖИМ 3: Казка з паузами (наповнимо на кроці 4) -->
+  <!-- РЕЖИМ 3: Казка з паузами -->
   <section id="screen-story" class="screen">
     <button class="home-btn" data-go="menu" aria-label="Додому">🏠</button>
-    <div class="placeholder">📖</div>
+    <div class="story">
+      <!-- Велика картинка сторінки: дотик — прочитати ще раз -->
+      <button id="story-scene" class="story-scene" aria-label="Сторінка казки"></button>
+      <div class="story-bottom">
+        <!-- Пауза: тінь тварини, дотик — вона з'являється й називається -->
+        <button id="story-pause" class="card story-pause hide" aria-label="Хто це?"></button>
+        <!-- Наступна сторінка / «ще раз» у кінці -->
+        <button id="story-next" class="next-btn hide" aria-label="Далі">➡️</button>
+      </div>
+    </div>
   </section>
 
   <script src="js/app.js"></script>

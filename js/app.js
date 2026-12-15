@@ -53,6 +53,13 @@ async function checkAudioFiles() {
       Object.values(word.audio || {}).forEach(p => paths.push('audio/' + p));
     });
   });
+  content.themes.forEach(theme => {
+    (theme.stories || []).forEach(story => {
+      story.pages.forEach(page => {
+        Object.values(page.audio || {}).forEach(p => paths.push('audio/' + p));
+      });
+    });
+  });
   Object.values(content.phrases || {}).forEach(phrase => {
     Object.values(phrase.audio || {}).forEach(p => paths.push('audio/' + p));
   });
@@ -78,6 +85,10 @@ function showScreen(name) {
   // Коли заходимо в «Повтори за мною», персонаж одразу каже слово
   if (name === 'repeat') {
     setTimeout(promptRepeat, 400);
+  }
+  // Казка щоразу починається з першої сторінки
+  if (name === 'story') {
+    startStory();
   }
 }
 
@@ -438,6 +449,131 @@ async function celebrate() {
   animate(heroBtn, 'bounce');
   await sayPhrase('great');
 }
+
+// ---------- Режим 3: Казка з паузами ----------
+// Кожна сторінка: велика сцена + текст, який читає голос.
+// Якщо на сторінці є пауза — з'являється тінь тварини. Дитина називає її,
+// а дорослий торкається тіні: тварина «оживає» й називається вголос.
+let storyPage = 0;
+let storyFinished = false;
+
+const sceneBtn = document.getElementById('story-scene');
+const pauseBtn = document.getElementById('story-pause');
+const storyNextBtn = document.getElementById('story-next');
+
+function getStory() {
+  const theme = getTheme();
+  return theme && theme.stories && theme.stories[0];
+}
+
+function findWord(id) {
+  const theme = getTheme();
+  return theme.words.find(w => w.id === id);
+}
+
+function startStory() {
+  storyPage = 0;
+  storyFinished = false;
+  renderStoryPage();
+}
+
+function renderStoryPage() {
+  const story = getStory();
+  if (!story) return;
+  const page = story.pages[storyPage];
+
+  sceneBtn.textContent = page.scene;
+  animate(sceneBtn, 'fade-in');
+  storyNextBtn.textContent = '➡️';
+  storyNextBtn.classList.add('hide');
+  pauseBtn.classList.add('hide');
+  pauseBtn.classList.remove('revealed', 'invite');
+  pauseBtn.innerHTML = '';
+
+  if (page.pause) {
+    const word = findWord(page.pause.word);
+    pauseBtn.appendChild(makePicture(word));
+    // «Хто це?» — показуємо тінь. «Як каже?» — тварину видно одразу.
+    if (page.pause.say === 'onomatopoeia') pauseBtn.classList.add('revealed');
+    pauseBtn.classList.remove('hide');
+  }
+  setTimeout(readStoryPage, 500);
+}
+
+// Прочитати текст сторінки
+async function readStoryPage() {
+  const story = getStory();
+  if (!story || storyFinished) return;
+  const page = story.pages[storyPage];
+  stopAllSounds();
+  const myToken = playToken;
+  const lang = getLang();
+  await fileOrSpeak('audio/' + page.audio[lang], page.text[lang], lang);
+  if (myToken !== playToken) return;
+
+  if (page.pause) {
+    pauseBtn.classList.add('invite');  // тінь «дихає» — чекаємо відповіді дитини
+  } else {
+    showStoryNext();
+  }
+}
+
+function showStoryNext() {
+  storyNextBtn.classList.remove('hide');
+  animate(storyNextBtn, 'bounce');
+}
+
+sceneBtn.addEventListener('click', () => {
+  animate(sceneBtn, 'wiggle');
+  readStoryPage();
+});
+
+// Дотик до паузи: тварина з'являється й каже слово або звук
+pauseBtn.addEventListener('click', async () => {
+  const page = getStory().pages[storyPage];
+  const word = findWord(page.pause.word);
+  const lang = getLang();
+  stopAllSounds();
+  const myToken = playToken;
+
+  pauseBtn.classList.remove('invite');
+  pauseBtn.classList.add('revealed');
+  animate(pauseBtn, 'wiggle');
+  burstStars();
+
+  if (page.pause.say === 'onomatopoeia') {
+    await speak(word.onomatopoeia[lang], lang);
+  } else {
+    await fileOrSpeak('audio/' + word.audio[lang], word.word[lang], lang);
+  }
+  if (myToken !== playToken) return;
+  if (word.sound && existingFiles.has('sounds/' + word.sound)) {
+    await playFile('sounds/' + word.sound);
+  }
+  showStoryNext();
+});
+
+storyNextBtn.addEventListener('click', async () => {
+  playPop();
+  if (storyFinished) {        // кнопка «ще раз»
+    startStory();
+    return;
+  }
+  const story = getStory();
+  if (storyPage < story.pages.length - 1) {
+    storyPage++;
+    renderStoryPage();
+    return;
+  }
+  // Кінець казки: похвала й кнопка «ще раз»
+  storyFinished = true;
+  storyNextBtn.textContent = '🔁';
+  animate(storyNextBtn, 'bounce');
+  burstStars();
+  setTimeout(burstStars, 600);
+  stopAllSounds();
+  await sayPhrase('great');
+});
 
 // ---------- Обробка натискань на кнопки меню й «Додому» ----------
 document.addEventListener('click', event => {
