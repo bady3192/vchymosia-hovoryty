@@ -2,9 +2,19 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#FFF4D6">
   <title>Вчимося говорити</title>
+
+  <!-- Встановлення на телефон -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Говоримо">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -22,6 +32,12 @@
         <span class="icon">📖</span>
       </button>
     </div>
+
+    <!-- Замок батьківської зони: утримувати 3 секунди -->
+    <button id="parent-lock" class="parent-lock" aria-label="Батьківська зона (утримуйте 3 секунди)">
+      <span class="lock-fill"></span>
+      <span class="lock-icon">🔒</span>
+    </button>
   </main>
 
   <!-- РЕЖИМ 1: Звуки навколо — картки створюються з data/content.json -->
@@ -49,15 +65,16 @@
     </div>
   </section>
 
-  <!-- Шар для зірочок-похвали (поверх усього) -->
-  <div id="stars" class="stars-layer"></div>
-
   <!-- РЕЖИМ 3: Казка з паузами -->
   <section id="screen-story" class="screen">
     <button class="home-btn" data-go="menu" aria-label="Додому">🏠</button>
     <div class="story">
-      <!-- Велика картинка сторінки: дотик — прочитати ще раз -->
-      <button id="story-scene" class="story-scene" aria-label="Сторінка казки"></button>
+      <div class="story-main">
+        <!-- Велика картинка сторінки: дотик — прочитати ще раз -->
+        <button id="story-scene" class="story-scene" aria-label="Сторінка казки"></button>
+        <!-- Текст для батьків (вмикається в батьківській зоні) -->
+        <p id="story-text" class="story-text"></p>
+      </div>
       <div class="story-bottom">
         <!-- Пауза: тінь тварини, дотик — вона з'являється й називається -->
         <button id="story-pause" class="card story-pause hide" aria-label="Хто це?"></button>
@@ -66,6 +83,55 @@
       </div>
     </div>
   </section>
+
+  <!-- БАТЬКІВСЬКА ЗОНА (тут текст можна — це для дорослих) -->
+  <section id="screen-parent" class="screen parent">
+    <div class="parent-box">
+      <h1 data-ui="parentZone"></h1>
+
+      <h2 data-ui="language"></h2>
+      <div id="lang-list" class="choice-list"></div>
+
+      <h2 data-ui="theme"></h2>
+      <div id="theme-list" class="choice-list"></div>
+
+      <label class="toggle">
+        <input type="checkbox" id="opt-story-text">
+        <span data-ui="storyText"></span>
+      </label>
+      <label class="toggle">
+        <input type="checkbox" id="opt-reminder">
+        <span data-ui="reminder"></span>
+      </label>
+
+      <div class="install">
+        <button id="install-btn" class="parent-btn" data-ui="install" hidden></button>
+        <p id="install-ios" class="note" data-ui="installIos" hidden></p>
+        <p id="install-done" class="note" data-ui="installed" hidden></p>
+        <p id="offline-ready" class="note" data-ui="offlineReady" hidden></p>
+      </div>
+
+      <p class="note" data-ui="privacy"></p>
+
+      <button class="parent-btn primary" data-go="menu" data-ui="close"></button>
+    </div>
+  </section>
+
+  <!-- М'ЯКЕ НАГАДУВАННЯ ПРО ПЕРЕРВУ (для батьків) -->
+  <div id="break-overlay" class="break-overlay" hidden>
+    <div class="break-box">
+      <div class="break-moon">🦉🌙</div>
+      <h2 data-ui="breakTitle"></h2>
+      <p data-ui="breakText"></p>
+      <div class="break-buttons">
+        <button id="break-ok" class="parent-btn primary" data-ui="breakOk"></button>
+        <button id="break-more" class="parent-btn" data-ui="breakMore"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Шар для зірочок-похвали (поверх усього) -->
+  <div id="stars" class="stars-layer"></div>
 
   <script src="js/app.js"></script>
 </body>

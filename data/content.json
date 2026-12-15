@@ -11,6 +11,68 @@
       "flag": "🇵🇱"
     }
   ],
+  "ui": {
+    "parentZone": {
+      "uk": "Батьківська зона",
+      "pl": "Strefa rodzica"
+    },
+    "language": {
+      "uk": "Мова",
+      "pl": "Język"
+    },
+    "theme": {
+      "uk": "Тема",
+      "pl": "Temat"
+    },
+    "storyText": {
+      "uk": "Показувати текст казки для батьків",
+      "pl": "Pokazuj tekst bajki dla rodzica"
+    },
+    "reminder": {
+      "uk": "Нагадування про перерву через 10 хвилин",
+      "pl": "Przypomnienie o przerwie po 10 minutach"
+    },
+    "install": {
+      "uk": "Встановити на телефон",
+      "pl": "Zainstaluj na telefonie"
+    },
+    "installIos": {
+      "uk": "На iPhone: у Safari натисніть «Поділитися» ⬆️, потім «На початковий екран».",
+      "pl": "Na iPhonie: w Safari naciśnij „Udostępnij” ⬆️, potem „Do ekranu początkowego”."
+    },
+    "installed": {
+      "uk": "Додаток уже встановлено ✓",
+      "pl": "Aplikacja jest już zainstalowana ✓"
+    },
+    "offlineReady": {
+      "uk": "Працює без інтернету ✓",
+      "pl": "Działa bez internetu ✓"
+    },
+    "privacy": {
+      "uk": "Записи голосу залишаються лише на цьому телефоні й нікуди не надсилаються.",
+      "pl": "Nagrania głosu zostają tylko na tym telefonie i nigdzie nie są wysyłane."
+    },
+    "close": {
+      "uk": "Готово",
+      "pl": "Gotowe"
+    },
+    "breakTitle": {
+      "uk": "Ви граєте вже 10 хвилин",
+      "pl": "Bawicie się już 10 minut"
+    },
+    "breakText": {
+      "uk": "Можливо, час для перерви: погратися разом, походити, відпочити очам.",
+      "pl": "Może czas na przerwę: zabawę razem, ruch, odpoczynek dla oczu."
+    },
+    "breakOk": {
+      "uk": "Перерва 🌙",
+      "pl": "Przerwa 🌙"
+    },
+    "breakMore": {
+      "uk": "Ще 5 хвилин",
+      "pl": "Jeszcze 5 minut"
+    }
+  },
   "phrases": {
     "hello": {
       "text": {

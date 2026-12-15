@@ -16,6 +16,30 @@ function getLang() {
 function setLang(lang) {
   localStorage.setItem('lang', lang);
   document.documentElement.lang = lang;
+  updateUiTexts();
+}
+
+// ---------- Налаштування батьків (зберігаються на пристрої) ----------
+function getSetting(key, defaultValue) {
+  const value = localStorage.getItem('opt-' + key);
+  return value === null ? defaultValue : value === 'true';
+}
+
+function setSetting(key, value) {
+  localStorage.setItem('opt-' + key, String(value));
+}
+
+// Підписи в батьківській зоні беремо з content.json → "ui"
+function uiText(key) {
+  if (!content || !content.ui || !content.ui[key]) return '';
+  const lang = getLang();
+  return content.ui[key][lang] || content.ui[key][DEFAULT_LANG] || '';
+}
+
+function updateUiTexts() {
+  document.querySelectorAll('[data-ui]').forEach(el => {
+    el.textContent = uiText(el.dataset.ui);
+  });
 }
 
 // ---------- Контент (слова, теми, казки) ----------
@@ -30,6 +54,7 @@ async function loadContent() {
   try {
     const response = await fetch('data/content.json');
     content = await response.json();
+    updateUiTexts();
     renderSoundCards();
     showRepeatWord();
     checkAudioFiles();
@@ -461,14 +486,22 @@ const sceneBtn = document.getElementById('story-scene');
 const pauseBtn = document.getElementById('story-pause');
 const storyNextBtn = document.getElementById('story-next');
 
+// Казка поточної теми, а якщо в теми ще немає казки — перша наявна
 function getStory() {
   const theme = getTheme();
-  return theme && theme.stories && theme.stories[0];
+  if (!theme) return null;
+  if (theme.stories && theme.stories.length) return theme.stories[0];
+  const withStory = content.themes.find(t => t.stories && t.stories.length);
+  return withStory ? withStory.stories[0] : null;
 }
 
+// Шукаємо слово в усіх темах (казка може брати слова з будь-якої)
 function findWord(id) {
-  const theme = getTheme();
-  return theme.words.find(w => w.id === id);
+  for (const theme of content.themes) {
+    const word = theme.words.find(w => w.id === id);
+    if (word) return word;
+  }
+  return null;
 }
 
 function startStory() {
@@ -484,6 +517,7 @@ function renderStoryPage() {
 
   sceneBtn.textContent = page.scene;
   animate(sceneBtn, 'fade-in');
+  updateStoryText();
   storyNextBtn.textContent = '➡️';
   storyNextBtn.classList.add('hide');
   pauseBtn.classList.add('hide');
@@ -498,6 +532,15 @@ function renderStoryPage() {
     pauseBtn.classList.remove('hide');
   }
   setTimeout(readStoryPage, 500);
+}
+
+// Текст сторінки для батьків — лише якщо його ввімкнули в батьківській зоні
+function updateStoryText() {
+  const story = getStory();
+  const textEl = document.getElementById('story-text');
+  if (!story) return;
+  textEl.textContent = story.pages[storyPage].text[getLang()];
+  textEl.hidden = !getSetting('storyText', false);
 }
 
 // Прочитати текст сторінки
@@ -574,6 +617,200 @@ storyNextBtn.addEventListener('click', async () => {
   stopAllSounds();
   await sayPhrase('great');
 });
+
+// ---------- Замок батьківської зони: утримувати 3 секунди ----------
+const HOLD_MS = 3000;
+const lockBtn = document.getElementById('parent-lock');
+let holdTimer = null;
+
+function startHold(event) {
+  event.preventDefault();
+  lockBtn.classList.add('holding');      // кнопка поволі заповнюється кольором
+  holdTimer = setTimeout(() => {
+    lockBtn.classList.remove('holding');
+    openParentZone();
+  }, HOLD_MS);
+}
+
+function cancelHold() {
+  clearTimeout(holdTimer);
+  lockBtn.classList.remove('holding');
+}
+
+lockBtn.addEventListener('pointerdown', startHold);
+lockBtn.addEventListener('pointerup', cancelHold);
+lockBtn.addEventListener('pointerleave', cancelHold);
+lockBtn.addEventListener('pointercancel', cancelHold);
+lockBtn.addEventListener('contextmenu', e => e.preventDefault()); // без меню при довгому дотику
+
+// ---------- Батьківська зона ----------
+function openParentZone() {
+  renderParentZone();
+  showScreen('parent');
+}
+
+function renderParentZone() {
+  if (!content) return;
+  updateUiTexts();
+
+  // Мови — з content.json → "languages"
+  const langList = document.getElementById('lang-list');
+  langList.innerHTML = '';
+  content.languages.forEach(language => {
+    const btn = document.createElement('button');
+    btn.className = 'choice' + (language.code === getLang() ? ' selected' : '');
+    btn.textContent = language.flag + ' ' + language.name;
+    btn.addEventListener('click', () => {
+      setLang(language.code);
+      renderSoundCards();
+      showRepeatWord();
+      renderParentZone();
+    });
+    langList.appendChild(btn);
+  });
+
+  // Теми — з content.json → "themes"
+  const themeList = document.getElementById('theme-list');
+  themeList.innerHTML = '';
+  content.themes.forEach(theme => {
+    const btn = document.createElement('button');
+    btn.className = 'choice' + (theme.id === getTheme().id ? ' selected' : '');
+    btn.textContent = theme.emoji + ' ' + (theme.title[getLang()] || theme.id);
+    btn.addEventListener('click', () => {
+      currentThemeId = theme.id;
+      localStorage.setItem('theme', theme.id);
+      repeatIndex = 0;
+      renderSoundCards();
+      showRepeatWord();
+      renderParentZone();
+    });
+    themeList.appendChild(btn);
+  });
+
+  // Перемикачі
+  const storyTextBox = document.getElementById('opt-story-text');
+  storyTextBox.checked = getSetting('storyText', false);
+  storyTextBox.onchange = () => setSetting('storyText', storyTextBox.checked);
+
+  const reminderBox = document.getElementById('opt-reminder');
+  reminderBox.checked = getSetting('reminder', true);
+  reminderBox.onchange = () => {
+    setSetting('reminder', reminderBox.checked);
+    playedMs = 0;
+  };
+
+  updateInstallInfo();
+}
+
+// ---------- Встановлення на телефон ----------
+let installPrompt = null;   // Android/Chrome дає «запрошення» встановити
+
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  installPrompt = event;
+  updateInstallInfo();
+});
+
+window.addEventListener('appinstalled', () => {
+  installPrompt = null;
+  updateInstallInfo();
+});
+
+function isInstalled() {
+  return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+}
+
+function isIos() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function updateInstallInfo() {
+  const installBtn = document.getElementById('install-btn');
+  document.getElementById('install-done').hidden = !isInstalled();
+  installBtn.hidden = isInstalled() || !installPrompt;
+  document.getElementById('install-ios').hidden = isInstalled() || !isIos();
+  document.getElementById('offline-ready').hidden =
+    !('serviceWorker' in navigator && navigator.serviceWorker.controller);
+}
+
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  updateInstallInfo();
+});
+
+// ---------- М'яке нагадування про перерву ----------
+// Рахуємо лише час, коли додаток відкритий на екрані.
+// Якщо додаток був закритий понад 5 хвилин — починаємо рахунок заново.
+const REMINDER_MS = 10 * 60 * 1000;
+const EXTRA_MS = 5 * 60 * 1000;
+const RESET_AFTER_MS = 5 * 60 * 1000;
+let playedMs = 0;
+let reminderAt = REMINDER_MS;
+let lastTick = Date.now();
+let hiddenSince = null;
+
+setInterval(() => {
+  const now = Date.now();
+  const delta = now - lastTick;
+  lastTick = now;
+  if (document.hidden) return;
+  if (!getSetting('reminder', true)) return;
+  if (document.getElementById('screen-parent').classList.contains('active')) return;
+
+  playedMs += Math.min(delta, 15000);
+  if (playedMs >= reminderAt) {
+    showBreakReminder();
+  }
+}, 5000);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    hiddenSince = Date.now();
+  } else {
+    if (hiddenSince && Date.now() - hiddenSince > RESET_AFTER_MS) {
+      playedMs = 0;
+      reminderAt = REMINDER_MS;
+    }
+    hiddenSince = null;
+    lastTick = Date.now();
+  }
+});
+
+function showBreakReminder() {
+  const overlay = document.getElementById('break-overlay');
+  if (!overlay.hidden) return;
+  stopAllSounds();
+  cancelRecording();
+  updateUiTexts();
+  overlay.hidden = false;
+}
+
+// «Перерва»: повертаємось у меню, рахунок починається заново
+document.getElementById('break-ok').addEventListener('click', () => {
+  document.getElementById('break-overlay').hidden = true;
+  playedMs = 0;
+  reminderAt = REMINDER_MS;
+  showScreen('menu');
+});
+
+// «Ще 5 хвилин»: наступне нагадування через 5 хвилин
+document.getElementById('break-more').addEventListener('click', () => {
+  document.getElementById('break-overlay').hidden = true;
+  reminderAt = playedMs + EXTRA_MS;
+});
+
+// ---------- Робота без інтернету ----------
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(error => {
+      console.warn('Service worker не зареєструвався:', error);
+    });
+  });
+}
 
 // ---------- Обробка натискань на кнопки меню й «Додому» ----------
 document.addEventListener('click', event => {
