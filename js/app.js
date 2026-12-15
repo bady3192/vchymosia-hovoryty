@@ -100,6 +100,7 @@ async function checkAudioFiles() {
 function showScreen(name) {
   stopAllSounds();
   cancelRecording();
+  document.getElementById('stars').innerHTML = ''; // зірочки не «перелітають» на інший екран
   document.querySelectorAll('.screen').forEach(screen => {
     screen.classList.remove('active');
   });
@@ -183,7 +184,7 @@ async function sayWord(word) {
   const lang = getLang();
   const ono = word.onomatopoeia ? word.onomatopoeia[lang] : '';
 
-  await fileOrSpeak('audio/' + word.audio[lang], word.word[lang] + '. ' + ono, lang);
+  await fileOrSpeak('audio/' + word.audio[lang], ono ? word.word[lang] + '. ' + ono : word.word[lang], lang);
   if (myToken !== playToken) return; // дитина вже натиснула іншу картку
 
   if (word.sound && existingFiles.has('sounds/' + word.sound)) {
@@ -261,6 +262,9 @@ function renderSoundCards() {
   const grid = document.getElementById('sound-cards');
   const theme = getTheme();
   if (!grid || !theme) return;
+
+  // Перша кнопка меню показує картинку обраної теми (🐮, 🚗, 🍎…)
+  document.querySelector('.btn-sounds .icon').textContent = theme.emoji;
 
   grid.innerHTML = '';
   theme.words.forEach(word => {
