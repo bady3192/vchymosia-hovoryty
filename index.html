@@ -30,11 +30,27 @@
     <div id="sound-cards" class="cards"></div>
   </section>
 
-  <!-- РЕЖИМ 2: Повтори за мною (наповнимо на кроці 3) -->
+  <!-- РЕЖИМ 2: Повтори за мною -->
   <section id="screen-repeat" class="screen">
     <button class="home-btn" data-go="menu" aria-label="Додому">🏠</button>
-    <div class="placeholder">🎤</div>
+    <div class="repeat">
+      <div class="repeat-top">
+        <!-- Персонаж: дотик — він ще раз каже слово -->
+        <button id="repeat-hero" class="hero" aria-label="Персонаж">🦉</button>
+        <!-- Картка слова: дотик — теж каже слово -->
+        <button id="repeat-word" class="card repeat-word" aria-label="Слово"></button>
+      </div>
+      <div class="repeat-controls">
+        <!-- Мікрофон: дотик — запис, ще дотик (або 4 секунди) — стоп і програвання -->
+        <button id="mic-btn" class="mic-btn" aria-label="Записати">🎤</button>
+        <!-- Наступне слово -->
+        <button id="next-btn" class="next-btn" aria-label="Далі">➡️</button>
+      </div>
+    </div>
   </section>
+
+  <!-- Шар для зірочок-похвали (поверх усього) -->
+  <div id="stars" class="stars-layer"></div>
 
   <!-- РЕЖИМ 3: Казка з паузами (наповнимо на кроці 4) -->
   <section id="screen-story" class="screen">

@@ -31,6 +31,7 @@ async function loadContent() {
     const response = await fetch('data/content.json');
     content = await response.json();
     renderSoundCards();
+    showRepeatWord();
     checkAudioFiles();
   } catch (error) {
     // Меню працює й без контенту, тому просто пишемо попередження
@@ -52,6 +53,9 @@ async function checkAudioFiles() {
       Object.values(word.audio || {}).forEach(p => paths.push('audio/' + p));
     });
   });
+  Object.values(content.phrases || {}).forEach(phrase => {
+    Object.values(phrase.audio || {}).forEach(p => paths.push('audio/' + p));
+  });
   await Promise.all(paths.map(async path => {
     try {
       const r = await fetch(path, { method: 'HEAD' });
@@ -63,6 +67,7 @@ async function checkAudioFiles() {
 // ---------- Перемикання екранів ----------
 function showScreen(name) {
   stopAllSounds();
+  cancelRecording();
   document.querySelectorAll('.screen').forEach(screen => {
     screen.classList.remove('active');
   });
@@ -70,17 +75,33 @@ function showScreen(name) {
   if (target) {
     target.classList.add('active');
   }
+  // Коли заходимо в «Повтори за мною», персонаж одразу каже слово
+  if (name === 'repeat') {
+    setTimeout(promptRepeat, 400);
+  }
 }
 
 // ---------- Звук ----------
 // Один спільний програвач: так звук працює й на iPhone.
 const player = new Audio();
-let playToken = 0; // номер поточного «озвучення», щоб нові дотики перебивали старі
+let playToken = 0;          // номер поточного «озвучення», щоб нові дотики перебивали старі
+let effectSource = null;    // запис дитини, який зараз грає з ефектом
+
+let audioCtx = null;
+function getAudioCtx() {
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
 
 function stopAllSounds() {
   playToken++;
   player.pause();
   if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (effectSource) {
+    try { effectSource.stop(); } catch (e) {}
+    effectSource = null;
+  }
 }
 
 // Програти файл. Повертає Promise, який завершується, коли звук скінчився.
@@ -110,55 +131,93 @@ function speak(text, lang) {
   });
 }
 
-// Озвучити слово: «корова — му-у», а потім справжній звук тварини
+// Програти запис, якщо файл є, а якщо ні — сказати текст голосом телефону
+async function fileOrSpeak(file, text, lang) {
+  if (file && existingFiles.has(file)) {
+    await playFile(file);
+  } else if (text) {
+    await speak(text, lang);
+  }
+}
+
+// Озвучити слово з картки: «корова — му-у», а потім справжній звук тварини
 async function sayWord(word) {
   stopAllSounds();
   const myToken = playToken;
   const lang = getLang();
-  const wordFile = 'audio/' + (word.audio && word.audio[lang]);
-  const soundFile = 'sounds/' + word.sound;
+  const ono = word.onomatopoeia ? word.onomatopoeia[lang] : '';
 
-  // 1) Слово: запис, якщо він є, або голос телефону
-  if (existingFiles.has(wordFile)) {
-    await playFile(wordFile);
-  } else {
-    const ono = word.onomatopoeia ? word.onomatopoeia[lang] : '';
-    await speak(word.word[lang] + '. ' + ono, lang);
-  }
+  await fileOrSpeak('audio/' + word.audio[lang], word.word[lang] + '. ' + ono, lang);
   if (myToken !== playToken) return; // дитина вже натиснула іншу картку
 
-  // 2) Справжній звук тварини, якщо файл є
-  if (word.sound && existingFiles.has(soundFile)) {
-    await playFile(soundFile);
+  if (word.sound && existingFiles.has('sounds/' + word.sound)) {
+    await playFile('sounds/' + word.sound);
   }
 }
 
-// Короткий приємний «поп» на дотик до кнопок меню (без файлу, через Web Audio)
-let audioCtx = null;
+// Сказати фразу персонажа з content.json (наприклад, «Молодець!»)
+async function sayPhrase(key) {
+  if (!content || !content.phrases || !content.phrases[key]) return;
+  const lang = getLang();
+  const phrase = content.phrases[key];
+  await fileOrSpeak('audio/' + phrase.audio[lang], phrase.text[lang], lang);
+}
 
+// Короткий приємний «поп» на дотик до кнопок (без файлу, через Web Audio)
 function playPop() {
   try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(520, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.12);
-    gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
-    osc.connect(gain).connect(audioCtx.destination);
+    osc.frequency.setValueAtTime(520, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.25, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+    osc.connect(gain).connect(ctx.destination);
     osc.start();
-    osc.stop(audioCtx.currentTime + 0.25);
+    osc.stop(ctx.currentTime + 0.25);
   } catch (e) {
     // Якщо звук недоступний — нічого страшного
   }
 }
 
+// ---------- Дрібниці для анімації ----------
 // Перезапуск анімації на елементі
 function animate(el, className) {
   el.classList.remove(className);
   void el.offsetWidth;
   el.classList.add(className);
+}
+
+// Картинка слова: файл з img/, а якщо його немає — емодзі
+function makePicture(word) {
+  const img = document.createElement('img');
+  img.src = 'img/' + word.image;
+  img.alt = '';
+  img.onerror = () => {
+    const emoji = document.createElement('span');
+    emoji.className = 'card-emoji';
+    emoji.textContent = word.emoji;
+    img.replaceWith(emoji);
+  };
+  return img;
+}
+
+// Зірочки, що злітають угору, — похвала без слів
+function burstStars() {
+  const layer = document.getElementById('stars');
+  const icons = ['⭐', '🌟', '💛', '✨', '🎈'];
+  for (let i = 0; i < 12; i++) {
+    const star = document.createElement('span');
+    star.className = 'star';
+    star.textContent = icons[Math.floor(Math.random() * icons.length)];
+    star.style.left = (10 + Math.random() * 80) + 'vw';
+    star.style.animationDelay = (Math.random() * 0.3) + 's';
+    star.style.fontSize = (36 + Math.random() * 30) + 'px';
+    layer.appendChild(star);
+    setTimeout(() => star.remove(), 1800);
+  }
 }
 
 // ---------- Режим 1: Звуки навколо ----------
@@ -172,18 +231,7 @@ function renderSoundCards() {
     const card = document.createElement('button');
     card.className = 'card';
     card.setAttribute('aria-label', word.word[getLang()] || word.id);
-
-    // Якщо є картинка в img/ — показуємо її, а якщо ні — емодзі
-    const img = document.createElement('img');
-    img.src = 'img/' + word.image;
-    img.alt = '';
-    img.onerror = () => {
-      const emoji = document.createElement('span');
-      emoji.className = 'card-emoji';
-      emoji.textContent = word.emoji;
-      img.replaceWith(emoji);
-    };
-    card.appendChild(img);
+    card.appendChild(makePicture(word));
 
     card.addEventListener('click', () => {
       animate(card, 'wiggle');
@@ -191,6 +239,204 @@ function renderSoundCards() {
     });
     grid.appendChild(card);
   });
+}
+
+// ---------- Режим 2: Повтори за мною ----------
+const MAX_RECORD_MS = 4000;  // запис сам зупиняється через 4 секунди
+let repeatIndex = 0;
+let recState = 'idle';       // idle — чекаємо, recording — пишемо, playing — граємо запис
+let mediaRecorder = null;
+let recTimer = null;
+let discardRecording = false;
+
+const heroBtn = document.getElementById('repeat-hero');
+const wordBtn = document.getElementById('repeat-word');
+const micBtn = document.getElementById('mic-btn');
+const nextBtn = document.getElementById('next-btn');
+
+function currentRepeatWord() {
+  const theme = getTheme();
+  if (!theme) return null;
+  return theme.words[repeatIndex % theme.words.length];
+}
+
+function showRepeatWord() {
+  const word = currentRepeatWord();
+  if (!word) return;
+  wordBtn.innerHTML = '';
+  wordBtn.appendChild(makePicture(word));
+}
+
+// Персонаж каже слово й запрошує повторити
+async function promptRepeat() {
+  const word = currentRepeatWord();
+  if (!word || recState !== 'idle') return;
+  stopAllSounds();
+  const myToken = playToken;
+  const lang = getLang();
+  animate(heroBtn, 'wiggle');
+  animate(wordBtn, 'wiggle');
+  await fileOrSpeak('audio/' + word.audio[lang], word.word[lang], lang);
+  if (myToken !== playToken) return;
+  micBtn.classList.add('invite'); // мікрофон м'яко «дихає», запрошуючи натиснути
+}
+
+heroBtn.addEventListener('click', promptRepeat);
+wordBtn.addEventListener('click', promptRepeat);
+
+nextBtn.addEventListener('click', () => {
+  if (recState === 'recording') return;
+  playPop();
+  animate(nextBtn, 'bounce');
+  repeatIndex++;
+  showRepeatWord();
+  setTimeout(promptRepeat, 300);
+});
+
+micBtn.addEventListener('click', () => {
+  if (recState === 'recording') {
+    stopRecording();
+  } else if (recState === 'idle') {
+    startRecording();
+  }
+});
+
+async function startRecording() {
+  stopAllSounds();
+  getAudioCtx(); // «будимо» звук, поки триває дотик (потрібно для iPhone)
+  micBtn.classList.remove('invite');
+
+  // Якщо телефон не вміє записувати — просто хвалимо дитину
+  if (!navigator.mediaDevices || !window.MediaRecorder) {
+    celebrate();
+    return;
+  }
+
+  recState = 'recording';
+  micBtn.classList.add('recording');
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true }
+    });
+  } catch (e) {
+    // Доступ до мікрофона не дали — дитина все одно отримує похвалу
+    micBtn.classList.remove('recording');
+    recState = 'idle';
+    celebrate();
+    return;
+  }
+  // Поки чекали дозволу, дитина могла піти з екрана
+  if (recState !== 'recording') {
+    stream.getTracks().forEach(t => t.stop());
+    return;
+  }
+
+  const chunks = [];
+  discardRecording = false;
+  mediaRecorder = new MediaRecorder(stream);
+  mediaRecorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  mediaRecorder.onstop = () => {
+    stream.getTracks().forEach(t => t.stop()); // вимикаємо мікрофон
+    micBtn.classList.remove('recording');
+    if (discardRecording) {
+      recState = 'idle';
+      return;
+    }
+    const blob = new Blob(chunks, { type: mediaRecorder.mimeType });
+    playRecording(blob);
+  };
+  mediaRecorder.start();
+  recTimer = setTimeout(stopRecording, MAX_RECORD_MS);
+}
+
+function stopRecording() {
+  clearTimeout(recTimer);
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    recState = 'playing';
+    mediaRecorder.stop();
+  } else if (recState === 'recording') {
+    // Ще чекали дозволу на мікрофон
+    recState = 'idle';
+    micBtn.classList.remove('recording');
+  }
+}
+
+// Вийшли з екрана посеред запису — запис просто викидаємо
+function cancelRecording() {
+  if (recState === 'recording') {
+    discardRecording = true;
+    stopRecording();
+  }
+}
+
+// Програти голос дитини з веселим ефектом
+async function playRecording(blob) {
+  recState = 'playing';
+  heroBtn.classList.add('listening');
+  try {
+    const ctx = getAudioCtx();
+    const buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
+    await playWithEffect(buffer);
+  } catch (e) {
+    // Не вдалося програти — не страшно, похвала все одно буде
+  }
+  heroBtn.classList.remove('listening');
+  // Якщо за цей час пішли з екрана — без похвали в меню
+  if (!document.getElementById('screen-repeat').classList.contains('active')) {
+    recState = 'idle';
+    return;
+  }
+  celebrate();
+}
+
+// Ефекти: «білочка» (вищий тон), «луна» або обидва разом — щоразу випадково
+function playWithEffect(buffer) {
+  return new Promise(resolve => {
+    const ctx = getAudioCtx();
+    const effects = ['high', 'echo', 'both'];
+    const effect = effects[Math.floor(Math.random() * effects.length)];
+    const useHigh = effect === 'high' || effect === 'both';
+    const useEcho = effect === 'echo' || effect === 'both';
+
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    if (useHigh) source.playbackRate.value = 1.5; // вищий і швидший голос
+
+    // Дитячий голос тихий — підсилюємо, а компресор не дає «хрипіти»
+    const volume = ctx.createGain();
+    volume.gain.value = 2.5;
+    const compressor = ctx.createDynamicsCompressor();
+    volume.connect(compressor).connect(ctx.destination);
+    source.connect(volume);
+
+    if (useEcho) {
+      const delay = ctx.createDelay(1.0);
+      delay.delayTime.value = 0.28;
+      const feedback = ctx.createGain();
+      feedback.gain.value = 0.45;
+      source.connect(delay);
+      delay.connect(feedback).connect(delay); // луна повторюється й затихає
+      delay.connect(volume);
+    }
+
+    effectSource = source;
+    const rate = useHigh ? 1.5 : 1;
+    const totalMs = (buffer.duration / rate) * 1000 + (useEcho ? 1500 : 200);
+    source.start();
+    setTimeout(() => {
+      volume.disconnect();
+      resolve();
+    }, totalMs);
+  });
+}
+
+// Похвала: зірочки, персонаж підстрибує й каже «Молодець!»
+async function celebrate() {
+  recState = 'idle';
+  burstStars();
+  animate(heroBtn, 'bounce');
+  await sayPhrase('great');
 }
 
 // ---------- Обробка натискань на кнопки меню й «Додому» ----------

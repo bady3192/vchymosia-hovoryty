@@ -163,3 +163,130 @@ html, body {
   80%  { transform: scale(1.06) rotate(2deg); }
   100% { transform: scale(1) rotate(0); }
 }
+
+/* ===== Режим 2: Повтори за мною ===== */
+.repeat {
+  width: 100%;
+  height: 100%;
+  padding: 116px 4vmin 6vmin;               /* зверху місце для кнопки «Додому» */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+}
+.repeat-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5vmin;
+}
+.repeat-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8vmin;
+}
+@media (orientation: landscape) {
+  .repeat {
+    flex-direction: row;
+    padding: 4vmin 4vmin 4vmin 120px;       /* зліва місце для кнопки «Додому» */
+  }
+  .repeat-controls { flex-direction: column; }
+}
+
+/* Персонаж-сова */
+.hero {
+  width: 34vmin;
+  height: 34vmin;
+  min-width: 110px;
+  min-height: 110px;
+  max-width: 200px;
+  max-height: 200px;
+  border: none;
+  border-radius: 50%;
+  background: #FFE9A8;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.10);
+  font-size: min(22vmin, 130px);
+  line-height: 1;
+  cursor: pointer;
+}
+/* Сова «слухає», поки грає запис дитини */
+.hero.listening {
+  animation: listen 0.6s ease-in-out infinite alternate;
+}
+@keyframes listen {
+  from { transform: rotate(-8deg) scale(1.05); }
+  to   { transform: rotate(8deg) scale(1.05); }
+}
+
+.repeat-word {
+  width: 34vmin;
+  height: 34vmin;
+  max-width: 200px;
+  max-height: 200px;
+  background: #FFFFFF !important;
+}
+
+/* Велика кнопка мікрофона */
+.mic-btn {
+  width: 36vmin;
+  height: 36vmin;
+  min-width: 120px;
+  min-height: 120px;
+  max-width: 190px;
+  max-height: 190px;
+  border: none;
+  border-radius: 50%;
+  background: #FF8A80;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.15);
+  font-size: min(18vmin, 96px);
+  line-height: 1;
+  cursor: pointer;
+}
+/* Мікрофон м'яко «дихає», запрошуючи натиснути */
+.mic-btn.invite {
+  animation: breathe 1.4s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.08); }
+}
+/* Під час запису — пульсуюче червоне коло */
+.mic-btn.recording {
+  background: #FF3B30;
+  animation: rec-pulse 0.9s ease-in-out infinite;
+}
+@keyframes rec-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.6); }
+  100% { box-shadow: 0 0 0 30px rgba(255, 59, 48, 0); }
+}
+
+.next-btn {
+  width: 100px;
+  height: 100px;
+  border: none;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.12);
+  font-size: 56px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ===== Зірочки-похвала ===== */
+.stars-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;                     /* не заважають натискати */
+  overflow: hidden;
+  z-index: 10;
+}
+.star {
+  position: absolute;
+  bottom: -60px;
+  animation: fly-up 1.6s ease-out forwards;
+}
+@keyframes fly-up {
+  0%   { transform: translateY(0) scale(0.6); opacity: 1; }
+  100% { transform: translateY(-90vh) scale(1.2) rotate(30deg); opacity: 0; }
+}
