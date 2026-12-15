@@ -103,3 +103,63 @@ html, body {
   font-size: 40vmin;
   opacity: 0.85;
 }
+
+/* ===== Режим 1: картки тварин ===== */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);    /* телефон вертикально: 2 стовпці */
+  gap: 3vmin;
+  width: 100%;
+  height: 100%;
+  padding: 116px 4vmin 4vmin;               /* зверху місце для кнопки «Додому» */
+  overflow-y: auto;
+}
+@media (orientation: landscape) {
+  .cards {
+    grid-template-columns: repeat(4, 1fr);  /* горизонтально: 4 стовпці */
+    padding: 4vmin 4vmin 4vmin 120px;       /* зліва місце для кнопки «Додому» */
+  }
+}
+
+.card {
+  min-width: 100px;
+  min-height: 100px;
+  border: none;
+  border-radius: 24px;
+  background: #FFFFFF;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.10);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.card:nth-child(4n+1) { background: #FFE3B3; }
+.card:nth-child(4n+2) { background: #D4F3E4; }
+.card:nth-child(4n+3) { background: #D9EBFF; }
+.card:nth-child(4n+4) { background: #FFD9E2; }
+
+.card img {
+  max-width: 85%;
+  max-height: 85%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.card-emoji {
+  font-size: min(18vmin, 110px);
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Картка «танцює», коли її торкаються */
+.wiggle {
+  animation: wiggle 0.7s ease;
+}
+@keyframes wiggle {
+  0%   { transform: scale(1) rotate(0); }
+  20%  { transform: scale(1.12) rotate(-6deg); }
+  40%  { transform: scale(1.12) rotate(6deg); }
+  60%  { transform: scale(1.12) rotate(-4deg); }
+  80%  { transform: scale(1.06) rotate(2deg); }
+  100% { transform: scale(1) rotate(0); }
+}
